@@ -18,10 +18,10 @@ The home automation consists of the following main parts (only some of them are 
 * The message broker (mqtt style, but based on http)
 * An automation module
 * A module to communicate with some external resources, currently
-** Alexa 
-** Pushover (a message app)
-** opensensemap (a webpage holding sensor data)
-** sunnyportal (my solar panel portal provider). NOTE: the used code is not allowed, only tolerated!
+  * Alexa 
+  * Pushover (a message app)
+  * opensensemap (a webpage holding sensor data)
+  * sunnyportal (my solar panel portal provider). NOTE: the used code is not allowed, only tolerated!
 * Integration with Arduino (based on RS385 serial connections and a homemade token ring communication)
 * Integration with Arduino attached by USB (very old, will be provide last - probably)
 * Integration with ERP 8266
