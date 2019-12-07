@@ -59,7 +59,7 @@ Formats a message reason as information string for an alert
 | config | <code>object</code> |  | configuration |
 | config.host | <code>string</code> |  | name of the pushover host |
 | config.path | <code>string</code> |  | path to the interface |
-| [config.port] | <code>port</code> | <code>443</code> | portnumer of open sense map (usually 443) |
+| [config.port] | <code>string</code> | <code>443</code> | port number of open sense map (usually 443) |
 | config.token | <code>string</code> |  | pushover token for authentication |
 | config.user | <code>string</code> |  | pushover user for authentication |
 | config.devices | <code>Array.&lt;string&gt;</code> |  | array of device name |
