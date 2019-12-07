@@ -37,7 +37,8 @@ Your main configuration file of your home automation system needs to provide the
 <dd><p>Gets the subscriptions for the service</p>
 </dd>
 <dt><a href="#publish">publish(message, config)</a>  <code>Message</code></dt>
-<dd></dd>
+<dd><p>Publishes a value to opensensemap (you need an account to do this)</p>
+</dd>
 </dl>
 
 ## Typedefs
@@ -67,9 +68,10 @@ Gets the subscriptions for the service
 <a name="publish"></a>
 
 ## publish(message, config)  <code>Message</code>
+Publishes a value to opensensemap (you need an account to do this)
+
 **Kind**: global function  
 **Returns**: <code>Message</code> - message containing the status. Send it back to the broker  
-**Access**: public  
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
