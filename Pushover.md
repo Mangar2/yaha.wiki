@@ -32,18 +32,6 @@ All configuration options but "subscriptions" are needed, if you like to use the
 <dt><a href="#publish">publish(message, config)</a> <code>Message</code></dt>
 </dl>
 
-<a name="formatReason"></a>
-
-## formatReason(reason)
-
-Formats a message reason as information string for an alert
-
-**Kind**: global function  
-
-| Param | Type | Description |
-| --- | --- | --- |
-| reason | <code>Reason</code> | reson array to format |
-
 <a name="publish"></a>
 
 ## publish(message, config) <code>Message</code>
