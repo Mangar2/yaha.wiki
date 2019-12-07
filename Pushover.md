@@ -46,7 +46,7 @@ Formats a message reason as information string for an alert
 
 <a name="publish"></a>
 
-## publish(message, config) ÔçÆ <code>Message</code>
+## publish(message, config) <code>Message</code>
 **Kind**: global function  
 **Returns**: <code>Message</code> - message containing the status. Send it back to the broker  
 **Access**: public  
