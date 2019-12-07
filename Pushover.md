@@ -26,3 +26,46 @@ pushover:
 
 All configuration options but "subscriptions" are needed, if you like to use the pushover service alone. The subscription connects the service with the broker. In this example all messages that are published with the topic "$SYS/Incident" are sent to the pushover app - with quality of service 2.
 
+## Functions
+
+<dl>
+<dt><a href="#formatReason">formatReason(reason)</a></dt>
+<dd><p>Formats a message reason as information string for an alert</p>
+</dd>
+<dt><a href="#publish">publish(message, config)</a> ÔçÆ <code>Message</code></dt>
+<dd></dd>
+</dl>
+
+<a name="formatReason"></a>
+
+## formatReason(reason)
+
+Formats a message reason as information string for an alert
+
+**Kind**: global function  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| reason | <code>Reason</code> | reson array to format |
+
+<a name="publish"></a>
+
+## publish(message, config) ÔçÆ <code>Message</code>
+**Kind**: global function  
+**Returns**: <code>Message</code> - message containing the status. Send it back to the broker  
+**Access**: public  
+
+| Param | Type | Default | Description |
+| --- | --- | --- | --- |
+| message | <code>Message</code> |  | the data to publish to the messaging app |
+| message.topic | <code>string</code> |  | the topic is used to select the sensor id from config |
+| message.value | <code>number</code> |  | the value to publish ("alert", "warning", "message") |
+| config | <code>object</code> |  | configuration |
+| config.host | <code>string</code> |  | name of the pushover host |
+| config.path | <code>string</code> |  | path to the interface |
+| [config.port] | <code>port</code> | <code>443</code> | portnumer of open sense map (usually 443) |
+| config.token | <code>string</code> |  | pushover token for authentication |
+| config.user | <code>string</code> |  | pushover user for authentication |
+| config.devices | <code>Array.&lt;string&gt;</code> |  | array of device name |
+
+
