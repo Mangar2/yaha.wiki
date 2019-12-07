@@ -29,3 +29,75 @@ Your main configuration file of your home automation system needs to provide the
         ...
     ]
 }
+
+## Functions
+
+<dl>
+<dt><a href="#getSubscriptions">getSubscriptions(config)</a>  <code>Array.&lt;string&gt;</code></dt>
+<dd><p>Gets the subscriptions for the service</p>
+</dd>
+<dt><a href="#publish">publish(message, config)</a>  <code>Message</code></dt>
+<dd></dd>
+</dl>
+
+## Typedefs
+
+<dl>
+<dt><a href="#Sensor">Sensor</a> : <code>object</code></dt>
+<dd></dd>
+<dt><a href="#Sensors">Sensors</a> : <code><a href="#Sensor">Array.&lt;Sensor&gt;</a></code></dt>
+<dd><p>array of sensors</p>
+</dd>
+</dl>
+
+<a name="getSubscriptions"></a>
+
+## getSubscriptions(config)  <code>Array.&lt;string&gt;</code>
+Gets the subscriptions for the service
+
+**Kind**: global function  
+**Returns**: <code>Array.&lt;string&gt;</code> - array of subscriptions  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| config | <code>object</code> | configuration (sensors, ...) |
+| config.sensors | [<code>Sensors</code>](#Sensors) | opensensemap sensor configuration |
+| config.qos | <code>number</code> | quality of service for message transport |
+
+<a name="publish"></a>
+
+## publish(message, config)  <code>Message</code>
+**Kind**: global function  
+**Returns**: <code>Message</code> - message containing the status. Send it back to the broker  
+**Access**: public  
+
+| Param | Type | Default | Description |
+| --- | --- | --- | --- |
+| message | <code>Message</code> |  | the data to publish on the opensensemap |
+| message.topic | <code>string</code> |  | the topic is used to select the sensor id from config |
+| message.value | <code>number</code> |  | the value to publish to the sensor |
+| config | <code>object</code> |  | configuration (sensors, ...) |
+| config.id | <code>string</code> |  | sensebox id (provided by open sens map) |
+| config.host | <code>string</code> |  | host of open sense map |
+| [config.port] | <code>port</code> | <code>443</code> | portnumer of open sense map (usually 443) |
+| config.sensors | [<code>Sensors</code>](#Sensors) |  | opensensemap sensor configuration |
+
+<a name="Sensor"></a>
+
+## Sensor : <code>object</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| name | <code>string</code> | name of the sensor |
+| unit | <code>string</code> | unit of the sensor |
+| topic | <code>string</code> | topic the sensor is matched to |
+| id | <code>string</code> | opensensmap unique id |
+
+<a name="Sensors"></a>
+
+## Sensors : [<code>Array.&lt;Sensor&gt;</code>](#Sensor)
+array of sensors
+
+**Kind**: global typedef  
