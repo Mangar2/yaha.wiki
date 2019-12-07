@@ -29,11 +29,7 @@ All configuration options but "subscriptions" are needed, if you like to use the
 ## Functions
 
 <dl>
-<dt><a href="#formatReason">formatReason(reason)</a></dt>
-<dd><p>Formats a message reason as information string for an alert</p>
-</dd>
-<dt><a href="#publish">publish(message, config)</a> ÔçÆ <code>Message</code></dt>
-<dd></dd>
+<dt><a href="#publish">publish(message, config)</a> <code>Message</code></dt>
 </dl>
 
 <a name="formatReason"></a>
