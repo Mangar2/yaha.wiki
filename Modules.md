@@ -6,8 +6,8 @@ There might be better modules I could use available, but I see an advantage in e
 * broker
 * [callbacks](https://github.com/Mangar2/yaha/blob/master/node_modules/%40mangar2/callbacks/README.md)
 * [checkinput](https://github.com/Mangar2/yaha/blob/master/node_modules/%40mangar2/checkinput/README.md)
-* config
-* connect
+* [config](https://github.com/Mangar2/yaha/blob/master/node_modules/%40mangar2/config/README.md)
+* [connect](https://github.com/Mangar2/yaha/blob/master/node_modules/%40mangar2/connect/README.md)
 * connections
 * devices
 * errorlog
