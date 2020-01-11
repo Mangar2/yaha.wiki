@@ -4,7 +4,7 @@ The following is a list of node.js modules that are part of yaha. They are usual
 There might be better modules I could use available, but I see an advantage in external dependencies as I will not have the time to update them to new versions in the next years. Thus I usually build myself what I need, if it is not already part of the node.js standard delivery.
 
 * broker
-* callbacks
+* [callbacks](https://github.com/Mangar2/yaha/blob/master/node_modules/%40mangar2/callbacks/README.md)
 * [checkinput](https://github.com/Mangar2/yaha/blob/master/node_modules/%40mangar2/checkinput/README.md)
 * config
 * connect
