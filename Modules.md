@@ -24,8 +24,9 @@ There might be better modules I could use available, but I see an advantage in e
 * mqttservice
 * mqttversion
 * opensensemap
+* [Opensensemap](opensensemap) (a webpage holding sensor data)
 * persist
-* pushover
+* [Pushover](pushover) (a message app)
 * shutdown
 * sunnyportal
 * topicmatch
