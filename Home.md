@@ -30,3 +30,4 @@ The home automation consists of the following main parts (only some of them are 
 The server is built with node.js
 Web interfaces are currently in plain html/bootstrap/jquery, but planned to migrate to Angular and maybe nativescript
 
+[Modules](full list of available node.js modules) 
