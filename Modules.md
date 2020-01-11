@@ -5,7 +5,7 @@ There might be better modules I could use available, but I see an advantage in e
 
 * broker
 * callbacks
-* [checkinput](node_modules/%40mangar2/checkinput/README.md)
+* [checkinput](Mangar2/yaha/blob/master/node_modules/%40mangar2/checkinput/README.md)
 * config
 * connect
 * connections
