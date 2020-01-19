@@ -8,7 +8,7 @@ This description does not cover by far the full MQTT protocol, please read its s
 
 There is no security in the broker, do not use it in open networks. There are some elements helping implementing security later but currently they are of no use. 
 
-## Connecting
+## Connect
 
 Every client must connect to the broker before usage. To connect it must provide:
 * clientId a unique identifier (string) for each client
@@ -383,3 +383,41 @@ curl --location --request PUT 'yahapi:9001/connect' \
     "keepAlive": 10000
 }'
 ```
+### Will message
+
+Will messages are send when a client auto-disconnects. The broker stores maximum one will message per client. Will messages are set with a connect request with the following properties:
+* qos: will message quality of service 0,1 or 2
+* retain: true, if the will message is a retain message (see retain messages)
+* topic: the topic of the will message
+* value: the value of the will message
+
+Example:
+
+```curl
+curl --location --request PUT 'yahapi:9001/connect' \
+--header 'Content-Type: application/json' \
+--header 'version: 1.0' \
+--data-raw '{
+    "clientId": "demo",
+    "host": "host",
+    "port": 9002,
+    "clean": true,
+    "keepAlive": 10000,
+    "will": {
+    	"qos": 1,
+    	"retain": false,
+    	"topic": "$SYS/disconnect/demo",
+    	"value": "error"
+    }
+}
+```
+The following log shows messages send to a client subscribed to all messages. The first line shows the successful connection and the second line the will message due to auto disconnect.
+```log
+0|broker   | 2020-1-19 23:05:27 192.168.0.94:9005 (qos1) send $SYS/broker/connect==success [request from demo]
+0|broker   | 2020-1-19 23:05:42 192.168.0.94:9005 (qos1) send $SYS/disconnect/demo==error [client demo was auto disconnected]
+```
+## Retain message
+
+Publishing a message with a retain flag set to true, the message is stored as retain message and is additionally published like all messages. Sending a retain message with empty value (not provided or null) deletes the retain message.
+
+The retain message is sent promptly, if any client subscribes to the matching topic. 
