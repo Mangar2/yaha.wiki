@@ -41,7 +41,10 @@ it will respond with statuscode 200 and
 }
 ```
 
-If you do not include the "clientId" in the request, it will for example reply with statuscode 400 and the message:
+* present is 1, if there was already an active session for this client.
+* token is used to publish ("send") or receive ("receive") data - client view. The client must provide the "send" token to publish data to the broker
+
+If "clientId" is not included in the request, the broker will for example reply with statuscode 400 and the message:
 ```javascript
 {
     "error": connect Connect wrong parameters: 
@@ -50,7 +53,7 @@ If you do not include the "clientId" in the request, it will for example reply w
     }
 }
 ```
-Or if you provide nothing:
+Or nothing is provided:
 ```javascript
 {
     "error": "connect Connect wrong parameters", 
@@ -63,7 +66,7 @@ Or if you provide nothing:
 
 ## View client status
 
-You can retrieve the client status with "GET clients/[clientId]":
+Retrieve the client status with "GET clients/[clientId]":
 ```JSON
 {
     "_clientId": "demo",
@@ -95,7 +98,7 @@ You can retrieve the client status with "GET clients/[clientId]":
 ```
 ## Subscribe
 
-As you see in the status, the client did not subscribe to anything. It is connected but will not get any messages. To get messages subscribe to the broker (after connecting). You subscribe by providing topics and quality of services:
+The client is connected but will not get any messages. To get messages subscribe to the broker. Subscribe by providing topics and quality of services:
 Please see the MQTT standard for getting infos on the quality of service levels 0, 1, 2.
 
 ```curl
@@ -118,7 +121,7 @@ reply (telling us that the first subscription is of qos 1 and the second of qos 
     ]
 }
 ```
-Now take a look on the client, it shows the subscriptions in the object "topicPatternList"
+The client shows the subscriptions in the object "topicPatternList" now
 
 ```JSON
 {
@@ -131,32 +134,14 @@ Now take a look on the client, it shows the subscriptions in the object "topicPa
             "$SYS/incident/%": 2
         }
     },
-    "nextMessageId": 0,
-    "token": {
-        "send": "senddemo",
-        "receive": "receivedemo"
-    },
-    "qos2Queue": {},
-    "_orderedTopicsQueue": {
-        "_queues": {}
-    },
-    "_qos0Queue": {
-        "_queue": []
-    },
-    "keepAlive": 600000,
-    "lastActiveTimestamp": 1579444862623,
-    "startToTransmitTimestamp": 0,
-    "version": "1.0",
-    "clean": true,
-    "status": "connected",
-    "connectTimestamp": 1579444862623
+    ...
 }
 ```
 ## Publish
 
-Now it is time to publish a message to the broker. Please note that you will receive your own message, if you subscribe to it. As I subscribed from Postman there is no real client listening. Thus if I publish he cannot send the data to the client. Lets take a look
+Connected clients can publish a messages to the broker. Please note that clients can receive its own messages, if they subscribe to it. This example is started from Postman without providing a client listening to the port. Thus the broker cannot send messages to the registered client. 
 
-We publish a message with QoS=1 - we need to use the send-token ("senddemo") that is currently just implemented for future use and is now trivial ... It is send to the client as an answer of "connect"
+The following curl sends a message with QoS=1 to the client. The send-token must be provided ("senddemo"). The implementation is made for future use, it does not provide any security currently. 
 
 ```curl
 curl --location --request PUT 'yahapi:9001/publish' \
@@ -176,8 +161,8 @@ curl --location --request PUT 'yahapi:9001/publish' \
     ]
 }
 ```
-It replies with the header field "packet" set to "puback" (publish acknowledged) and a return code of 204, no content.
-if we are fast, we can see the message in the clients queue, it is one queue in the ordered topic queues list (queues for qos 1, 2; qos 0 has a separate queue as we fire-and-forget in qos 0:
+The broker replies with the header field "packet": "puback" (publish acknowledged) and a return code of 204, no content.
+The client queue now has a message for a moment, it is one queue in the ordered topic queues list (queues for qos 1, 2; qos 0 has a separate queue):
 
 ```javascript
 {
@@ -228,44 +213,15 @@ if we are fast, we can see the message in the clients queue, it is one queue in 
             ]
         }
     },
-    "_qos0Queue": {
-        "_queue": []
-    },
-    "keepAlive": 600000,
-    "lastActiveTimestamp": 1579446478089,
-    "startToTransmitTimestamp": 0,
-    "version": "1.0",
-    "clean": true,
-    "status": "connected",
-    "connectTimestamp": 1579446388192
+    ...
 }
 ```
-
-Waiting a little we get a complete different view. The broker tried 10 times to send the message and then automatically disconnects the client (as it did not respond). As the client connected with "clean: true", all messages and subscriptions are cleaned up. You can see the client status is "clean" now ...
+The broker tries 10 (configurable) times to send the message and then automatically disconnects the client if it does not respond. As the client is currently connected with "clean": true, all messages and subscriptions are cleaned up and the client status is "clean" now:
 
 ```javascript
 {
     "_clientId": "demo",
-    "_host": "host",
-    "_port": 9002,
-    "subscribePattern": {
-        "topicPatternList": {}
-    },
-    "nextMessageId": 1,
-    "token": {
-        "send": "senddemo",
-        "receive": "receivedemo"
-    },
-    "qos2Queue": {},
-    "_orderedTopicsQueue": {
-        "_queues": {}
-    },
-    "_qos0Queue": {
-        "_queue": []
-    },
-    "keepAlive": 600000,
-    "lastActiveTimestamp": 1579446478089,
-    "startToTransmitTimestamp": 0,
+    ...
     "version": "1.0",
     "clean": true,
     "status": "clean",
@@ -273,7 +229,8 @@ Waiting a little we get a complete different view. The broker tried 10 times to 
 }
 ```
 
-Starting from the begin with a "clean: false" connection, subscribing, publishing and waiting, we get a different view. The status is now disconnected, it keeps the message and the subscriptions. If you connect again - everything is still there an the broker will start to transmit the message again.
+After starting from the begin with a "clean": false connection, subscribing, publishing and waiting, the status is disconnected and the session is still available keeping the message and the subscriptions. (Note: The broker starts to transmit the message after a new call to connect)
+
 ```javascript
 {
     "_clientId": "demo",
@@ -338,7 +295,7 @@ Starting from the begin with a "clean: false" connection, subscribing, publishin
 
 ## Disconnect
 
-Disconnecting is quite obvious. It will set the status to Disconnect or Clean and for clean delete all messages and subscriptions (dependent on the clean setting while connecting).
+Disconnect set the status to "disconnect" or "clean". If it is set to clean all messages and subscriptions are deleted. 
 
 ```javascript
 curl --location --request PUT 'yahapi:9001/disconnect' \
@@ -351,9 +308,10 @@ curl --location --request PUT 'yahapi:9001/disconnect' \
 
 ## Logging
 
-The broker supports logging that can be set by the interface "Log". The Log interface has 3 "modules", ["send", "receive", "all"] where "all" is send and receive. If you set the log, it will replace the last log setting - there is no way to add or delete log entries from the list.
+The broker logs are configured by the configuration file or by sending a "POST log" request. The Log interface supports 2 log "modules", ["send", "receive" or "all"] where "all" configures send and receive. Setting the log replaces all former log settings. It is not possible to add or delete parts of the log settings 
 
-This is a typical log setting for the broker. It will log all send and received $SYS topics ($SYS are system messages usually produced by the broker itself) and the outdoor temperature
+The following example sets the log to send and received $SYS topics ($SYS are system messages usually produced by the broker itself) and the outdoor temperature.
+The wildcard '#' matches all following text and '+' matches a section of the topic. For Example 'a/+/b' matches 'a/hello/b' and a/# matches 'a/anything/else'.
 
 ```curl
 curl --location --request PUT 'yahapi:9001/log' \
@@ -374,7 +332,54 @@ curl --location --request PUT 'yahapi:9001/log' \
 ]
 ```
 
-Publishing the temperature message now produces the following log output when reconnecting (remember, I am disconnected, but have a non clean session with a temperature message. Thus it will now try to send this message again and will still not find a host):
+Publishing the temperature message produces the following log output when reconnecting (if being disconnected and having a non clean session with a temperature message):
 2020-1-19 16:27:08 host:9002 send outdoor/temperature==2 [getaddrinfo ENOTFOUND host]
 
-You have a full control which messages and situations will be logged. The broker produces $SYS messages for many events (like connect/disconnect/subscribe/unsubscribe...) that you can control to log in details too.
+The broker publishes $SYS messages for many events (like connect/disconnect/subscribe/unsubscribe...). A client can subscribe to those message and the log can be configured to print this messages. Connect, subscribe, publish produces:
+
+```log
+0|broker  | 2020-1-19 22:05:45 (qos1) received $SYS/broker/connect=success [request from demo]
+0|broker  | 2020-1-19 22:05:48 (qos1) received $SYS/broker/subscribe=[1,2] [request from demo]
+0|broker  | 2020-1-19 22:05:54 host:9002 send outdoor/temperature==2 [getaddrinfo ENOTFOUND host]
+0|broker  | 2020-1-19 22:06:04 host:9002 send outdoor/temperature==2 [getaddrinfo ENOTFOUND host]
+...
+0|broker  | 2020-1-19 22:07:24 host:9002 send outdoor/temperature==2 [getaddrinfo ENOTFOUND host]
+```
+10 sends until auto-disconnect
+
+## Auto disconnect
+
+The broker auto disconnects, if
+* It sends many 10 (configurable) requests without reply 
+* It does not receive any messages from the client
+
+### pingreq
+
+Send pingreq to keep connected:
+
+```curl
+curl --location --request PUT 'yahapi:9001/pingreq' \
+--header 'Content-Type: application/json' \
+--header 'version: 1.0' \
+--data-raw '{ 
+	"token": "senddemo"
+}
+```
+response: statuscode 204, with header-field "packet": "pingresp" 
+
+### keepAlive
+
+Set a short keepAlive time to disconnect fast (for example for a battery device going asleep after sending). The following curl connects with an auto disconnect after 10 seconds:
+
+```curl
+curl --location --request PUT 'yahapi:9001/connect' \
+--header 'Content-Type: application/json' \
+--header 'version: 1.0' \
+--data-raw '{
+    "clientId": "demo",
+    "host": "host",
+    "port": 9002,
+    "clean": true,
+    "keepAlive": 10000
+}'
+```
