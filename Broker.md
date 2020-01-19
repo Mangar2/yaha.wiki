@@ -18,16 +18,18 @@ Every client must connect to the broker before usage. To connect it must provide
 * keepAlive keep Alive tag in milliseconds. If the client did not send a ping or a publish longer than keep alive, it will be automatically disconnected (and forgotten, if the clean flag is set).
 
 example:
-curl --location --request PUT 'raspi:9001/connect' \
+```curl
+curl --location --request PUT 'yahapi:9001/connect' \
 --header 'Content-Type: application/json' \
---data-raw '{ 
-	"clientId": "demo",
-	"host": "host",
-	"port": 9002,
-	"clean": true,
-	"keepAlive": 600000
-}
-
+--header 'version: 1.0' \
+--data-raw '{
+    "clientId": "demo",
+    "host": "host",
+    "port": 9002,
+    "clean": true,
+    "keepAlive": 600000
+}'
+```
 it will respond with statuscode 200 and the payload 'conack' (connect acknowledge)
 
 If you do not include the "clientId" in the request, it will for example reply with statuscode 400 and the message:
@@ -49,3 +51,7 @@ Or if you provide nothing:
     "clean": "missing property clean"
 }
 ```
+
+## View client status
+
+You can retrieve the client status with "GET clients/[clientId]":
