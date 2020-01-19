@@ -33,7 +33,10 @@ it will respond with statuscode 200 and the payload 'conack' (connect acknowledg
 If you do not include the "clientId" in the request, it will for example reply with statuscode 400 and the message:
 ```javascript
 {
-    "error": "connect Connect wrong parameters: {\"clientId\":\"missing property clientId\"}"
+    "error": connect Connect wrong parameters: 
+    {
+        "clientId":"missing property clientId"
+    }
 }
 ```
 Or if you provide nothing:
