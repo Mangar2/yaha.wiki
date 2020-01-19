@@ -30,7 +30,16 @@ curl --location --request PUT 'yahapi:9001/connect' \
     "keepAlive": 600000
 }'
 ```
-it will respond with statuscode 200 and the payload 'conack' (connect acknowledge)
+it will respond with statuscode 200 and 
+```javascript
+{
+    "present": 0,
+    "token": {
+        "send": "senddemo",
+        "receive": "receivedemo"
+    }
+}
+```
 
 If you do not include the "clientId" in the request, it will for example reply with statuscode 400 and the message:
 ```javascript
@@ -109,7 +118,7 @@ reply (telling us that the first subscription is of qos 1 and the second of qos 
     ]
 }
 ```
-Now take a look on the client:
+Now take a look on the client, it shows the subscriptions in the object "topicPatternList"
 
 ```JSON
 {
@@ -143,3 +152,125 @@ Now take a look on the client:
     "connectTimestamp": 1579444862623
 }
 ```
+## Publish
+
+Now it is time to publish a message to the broker. Please note that you will receive your own message, if you subscribe to it. As I subscribed from Postman there is no real client listening. Thus if I publish he cannot send the data to the client. Lets take a look
+
+We publish a message with QoS=1 - we need to use the send-token ("senddemo") that is currently just implemented for future use and is now trivial ... It is send to the client as an answer of "connect"
+
+```curl
+curl --location --request PUT 'yahapi:9001/publish' \
+--header 'Content-Type: application/json' \
+--header 'id: 1' \
+--header 'qos: 1' \
+--header 'version: 1.0' \
+--header 'retain: 0' \
+--data-raw '{ 
+	"token": "senddemo",
+	"topic": "outdoor/temperature",
+	"value": "2",
+	"reason": [
+       {
+            "message": "demo"
+        }
+    ]
+}
+```
+It replies with the header field "packet" set to "puback" (publish acknowledged) and a return code of 204, no content.
+if we are fast, we can see the message in the clients queue, it is one queue in the ordered topic queues list (queues for qos 1, 2; qos 0 has a separate queue as we fire-and-forget in qos 0:
+
+```javascript
+{
+    "_clientId": "demo",
+    "_host": "host",
+    "_port": 9002,
+    "subscribePattern": {
+        "topicPatternList": {
+            "outdoor/temperature": 1,
+            "$SYS/incident/%": 2
+        }
+    },
+    "nextMessageId": 1,
+    "token": {
+        "send": "senddemo",
+        "receive": "receivedemo"
+    },
+    "qos2Queue": {},
+    "_orderedTopicsQueue": {
+        "_queues": {
+            "outdoor/temperature": [
+                {
+                    "_qos": 1,
+                    "_retain": false,
+                    "_payload": {
+                        "topic": "outdoor/temperature",
+                        "value": 2,
+                        "reason": [
+                            {
+                                "message": "demo"
+                            },
+                            {
+                                "message": "received by broker",
+                                "timestamp": "2020-01-19T15:07:58.088Z"
+                            }
+                        ]
+                    },
+                    "_packetid": 0,
+                    "_transmitTimestamp": 1579446478111,
+                    "_status": "sending",
+                    "_retryCount": 1,
+                    "_clientId": "demo",
+                    "_host": "host",
+                    "_port": 9002,
+                    "_version": "1.0",
+                    "_token": "receivedemo"
+                }
+            ]
+        }
+    },
+    "_qos0Queue": {
+        "_queue": []
+    },
+    "keepAlive": 600000,
+    "lastActiveTimestamp": 1579446478089,
+    "startToTransmitTimestamp": 0,
+    "version": "1.0",
+    "clean": true,
+    "status": "connected",
+    "connectTimestamp": 1579446388192
+}
+```
+
+Waiting a little we get a complete different view. The broker tried 10 times to send the message and then automatically disconnects the client (as it did not respond). As the client connected with "clean: true", all messages and subscriptions are cleaned up. You can see the client status is "clean" now ...
+
+```javascript
+{
+    "_clientId": "demo",
+    "_host": "host",
+    "_port": 9002,
+    "subscribePattern": {
+        "topicPatternList": {}
+    },
+    "nextMessageId": 1,
+    "token": {
+        "send": "senddemo",
+        "receive": "receivedemo"
+    },
+    "qos2Queue": {},
+    "_orderedTopicsQueue": {
+        "_queues": {}
+    },
+    "_qos0Queue": {
+        "_queue": []
+    },
+    "keepAlive": 600000,
+    "lastActiveTimestamp": 1579446478089,
+    "startToTransmitTimestamp": 0,
+    "version": "1.0",
+    "clean": true,
+    "status": "clean",
+    "connectTimestamp": 1579446388192
+}
+```
+
+Starting from the begin with a "clean: false" connection, subscribing, publishing and waiting, we get a different view.
