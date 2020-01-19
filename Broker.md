@@ -35,10 +35,10 @@ If you do not include the "clientId" in the request, it will for example reply w
 {
     "error": "connect Connect wrong parameters: {\"clientId\":\"missing property clientId\"}"
 }
-```javascript
+```
 Or if you provide nothing:
 ```javascript
 {
     "error": "connect Connect wrong parameters: {\"clientId\":\"missing property clientId\",\"host\":\"missing property host\",\"port\":\"missing property port\",\"clean\":\"missing property clean\"}"
 }
-```javascript
+```
