@@ -55,3 +55,91 @@ Or if you provide nothing:
 ## View client status
 
 You can retrieve the client status with "GET clients/[clientId]":
+```JSON
+{
+    "_clientId": "demo",
+    "_host": "host",
+    "_port": 9002,
+    "subscribePattern": {
+        "topicPatternList": {}
+    },
+    "nextMessageId": 0,
+    "token": {
+        "send": "senddemo",
+        "receive": "receivedemo"
+    },
+    "qos2Queue": {},
+    "_orderedTopicsQueue": {
+        "_queues": {}
+    },
+    "_qos0Queue": {
+        "_queue": []
+    },
+    "keepAlive": 600000,
+    "lastActiveTimestamp": 1579444862623,
+    "startToTransmitTimestamp": 0,
+    "version": "1.0",
+    "clean": true,
+    "status": "connected",
+    "connectTimestamp": 1579444862623
+}
+```
+## Subscribe
+
+As you see in the status, the client did not subscribe to anything. It is connected but will not get any messages. To get messages subscribe to the broker (after connecting). You subscribe by providing topics and quality of services:
+Please see the MQTT standard for getting infos on the quality of service levels 0, 1, 2.
+
+```curl
+curl --location --request PUT 'yahapi:9001/subscribe' \
+--header 'Content-Type: application/json' \
+--header 'version: 1.0' \
+--data-raw '{ 
+	"clientId": "demo",
+	"subscribe": {
+			"outdoor/temperature": 1,
+			"$SYS/incident/%": 2
+		}
+}
+
+reply (telling us that the first subscription is of qos 1 and the second of qos 2 as requested: (status 200)
+{
+    "qos": [
+        1,
+        2
+    ]
+}
+```
+Now take a look on the client:
+
+```JSON
+{
+    "_clientId": "demo",
+    "_host": "host",
+    "_port": 9002,
+    "subscribePattern": {
+        "topicPatternList": {
+            "outdoor/temperature": 1,
+            "$SYS/incident/%": 2
+        }
+    },
+    "nextMessageId": 0,
+    "token": {
+        "send": "senddemo",
+        "receive": "receivedemo"
+    },
+    "qos2Queue": {},
+    "_orderedTopicsQueue": {
+        "_queues": {}
+    },
+    "_qos0Queue": {
+        "_queue": []
+    },
+    "keepAlive": 600000,
+    "lastActiveTimestamp": 1579444862623,
+    "startToTransmitTimestamp": 0,
+    "version": "1.0",
+    "clean": true,
+    "status": "connected",
+    "connectTimestamp": 1579444862623
+}
+```
