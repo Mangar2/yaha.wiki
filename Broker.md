@@ -4,13 +4,13 @@ The broker is the core element of yaha. It is a central element distributing inf
 
 The broker uses the http protocol and implements the MQTT protocol as far as it is possible based on http. The broker supports two interface version: 0.0 and 1.0, but 0.0 is deprecated and is only supported for backward compatibility. Please use 1.0
 
-This description does not cover by far the full MQTT protocol, please read its specification to better understand this broker if you like to know details.
+This description does not cover by far the full MQTT protocol, please read its specification to better understand this broker if you like to know details. I recommend to use the "@mangar2/mqttclient" to communicate with the broker. It implements everything needed and you do not have to understand the broker in detail.
 
-There is no security in the broker, do not use it in open networks. There are some elements helping implementing security later but currently they are of no use. 
+The broker implements no security, do not use it in open networks. There are some elements helping implementing security later but currently they are of no use. 
 
 ## Connect
 
-Every client must connect to the broker before usage. To connect it must provide:
+Connect to the broker first. To connect provide:
 * clientId a unique identifier (string) for each client
 * host the host name the client is listening on
 * port the port number, the client is listening on
@@ -30,7 +30,7 @@ curl --location --request PUT 'yahapi:9001/connect' \
     "keepAlive": 600000
 }'
 ```
-it will respond with statuscode 200 and 
+The broker responds with statuscode 200 and the payload:
 ```javascript
 {
     "present": 0,
@@ -41,7 +41,7 @@ it will respond with statuscode 200 and
 }
 ```
 
-* present is 1, if there was already an active session for this client.
+* present is 1, if there is an active session for this client.
 * token is used to publish ("send") or receive ("receive") data - client view. The client must provide the "send" token to publish data to the broker
 
 If "clientId" is not included in the request, the broker will for example reply with statuscode 400 and the message:
@@ -67,6 +67,13 @@ Or nothing is provided:
 ## View client status
 
 Retrieve the client status with "GET clients/[clientId]":
+```Curl
+curl --location --request GET 'yahapi:9001/clients/demo' \
+--header 'history: true' \
+--header 'version: 1.'
+```
+
+The broker responds with the full internal state of the "demo" client. It supports getting all clients by "GET clients" too.
 ```JSON
 {
     "_clientId": "demo",
@@ -98,8 +105,8 @@ Retrieve the client status with "GET clients/[clientId]":
 ```
 ## Subscribe
 
-The client is connected but will not get any messages. To get messages subscribe to the broker. Subscribe by providing topics and quality of services:
-Please see the MQTT standard for getting infos on the quality of service levels 0, 1, 2.
+Clients must subscribe to receive messages. Only connected clients can subscribe to messages. Subscribe by providing topics and "quality of services" (QoS):
+(Please see the MQTT standard for getting infos on the "quality of service" levels.)
 
 ```curl
 curl --location --request PUT 'yahapi:9001/subscribe' \
@@ -113,7 +120,7 @@ curl --location --request PUT 'yahapi:9001/subscribe' \
 		}
 }
 
-reply (telling us that the first subscription is of qos 1 and the second of qos 2 as requested: (status 200)
+The broker replies by a list of quality of services matching the subscribe request or with "QoS": [128], if subscribing is not possible. The status code is 200 on success and 400 on error.
 {
     "qos": [
         1,
@@ -121,8 +128,8 @@ reply (telling us that the first subscription is of qos 1 and the second of qos 
     ]
 }
 ```
-The client shows the subscriptions in the object "topicPatternList" now
 
+The client stores the subscriptions in the object "topicPatternList":
 ```JSON
 {
     "_clientId": "demo",
@@ -139,9 +146,9 @@ The client shows the subscriptions in the object "topicPatternList" now
 ```
 ## Publish
 
-Connected clients can publish a messages to the broker. Please note that clients can receive its own messages, if they subscribe to it. This example is started from Postman without providing a client listening to the port. Thus the broker cannot send messages to the registered client. 
+Connected clients can publish messages to the broker. Please note that clients can receive its own messages, if they subscribe to it. The following example is a call from Postman without providing a client. Thus the broker will try to send messages to the client, but without success. 
 
-The following curl sends a message with QoS=1 to the client. The send-token must be provided ("senddemo"). The implementation is made for future use, it does not provide any security currently. 
+The following curl sends a message with QoS=1 to the client. The send-token must be provided ("senddemo"). The token implementation is added for future use, it does not provide any security currently. 
 
 ```curl
 curl --location --request PUT 'yahapi:9001/publish' \
@@ -161,8 +168,9 @@ curl --location --request PUT 'yahapi:9001/publish' \
     ]
 }
 ```
-The broker replies with the header field "packet": "puback" (publish acknowledged) and a return code of 204, no content.
-The client queue now has a message for a moment, it is one queue in the ordered topic queues list (queues for qos 1, 2; qos 0 has a separate queue):
+The broker replies with the header field "packet": "puback" (publish acknowledged) and a return code of 204.
+The client session queue holds the message and the broker will try to send this message to the connected client. If there is no client, the broker will try to send it 10 times for QoS= 1 or QoS=2. If you provide QoS=0 ("fire and forget") then the broker will just send it once and ignore any send error. 
+The broker has separate queues for each topic the topic specific queues are stored in the property "orderedTopicLists":
 
 ```javascript
 {
@@ -216,7 +224,7 @@ The client queue now has a message for a moment, it is one queue in the ordered 
     ...
 }
 ```
-The broker tries 10 (configurable) times to send the message and then automatically disconnects the client if it does not respond. As the client is currently connected with "clean": true, all messages and subscriptions are cleaned up and the client status is "clean" now:
+The broker tries 10 (configurable) times to send the message and then automatically disconnects the client if it does not respond. If the client connected with "clean": true, all messages and subscriptions are cleaned up. The broker internally sets the client status to "clean":
 
 ```javascript
 {
@@ -229,7 +237,7 @@ The broker tries 10 (configurable) times to send the message and then automatica
 }
 ```
 
-After starting from the begin with a "clean": false connection, subscribing, publishing and waiting, the status is disconnected and the session is still available keeping the message and the subscriptions. (Note: The broker starts to transmit the message after a new call to connect)
+If the client connects with "clean": false (after connect, subscribe, publish and waiting for 10 non successful sends), the status is disconnected and the client session keeps the message and the subscriptions. The broker starts to transmit the message again after a new call to connect:
 
 ```javascript
 {
@@ -295,7 +303,7 @@ After starting from the begin with a "clean": false connection, subscribing, pub
 
 ## Disconnect
 
-Disconnect set the status to "disconnect" or "clean". If it is set to clean all messages and subscriptions are deleted. 
+A PUT disconnect set the status to "disconnect" or "clean". If it is set to clean all messages and subscriptions are deleted. 
 
 ```javascript
 curl --location --request PUT 'yahapi:9001/disconnect' \
@@ -308,10 +316,12 @@ curl --location --request PUT 'yahapi:9001/disconnect' \
 
 ## Logging
 
-The broker logs are configured by the configuration file or by sending a "POST log" request. The Log interface supports 2 log "modules", ["send", "receive" or "all"] where "all" configures send and receive. Setting the log replaces all former log settings. It is not possible to add or delete parts of the log settings 
+The broker supports logging. Logging is configured by the configuration file or by sending a "PUT log" request. The Log interface supports 2 log "modules", ["send", "receive"]. If you specify "all" as module the rule is applied to send and receive. Setting the log replaces the current log setting. It is not possible to add or delete parts of it.
 
 The following example sets the log to send and received $SYS topics ($SYS are system messages usually produced by the broker itself) and the outdoor temperature.
 The wildcard '#' matches all following text and '+' matches a section of the topic. For Example 'a/+/b' matches 'a/hello/b' and a/# matches 'a/anything/else'.
+Note: '#' matches to anything but messages beginning with $SYS. 
+Note: '/#' does not match to topics not beginning with '/' like 'hello/world' but to '/hello/world'
 
 ```curl
 curl --location --request PUT 'yahapi:9001/log' \
@@ -385,7 +395,7 @@ curl --location --request PUT 'yahapi:9001/connect' \
 ```
 ### Will message
 
-Will messages are send when a client auto-disconnects. The broker stores maximum one will message per client. Will messages are set with a connect request with the following properties:
+Will messages are send when a client auto-disconnects. It is not send, when the client calls "PUT disconnect". The broker stores not more than one will message per client. Will messages are set in connect requests by providing a "will" property with the following sub-properties:
 * qos: will message quality of service 0,1 or 2
 * retain: true, if the will message is a retain message (see retain messages)
 * topic: the topic of the will message
@@ -418,6 +428,34 @@ The following log shows messages send to a client subscribed to all messages. Th
 ```
 ## Retain message
 
-Publishing a message with a retain flag set to true, the message is stored as retain message and is additionally published like all messages. Sending a retain message with empty value (not provided or null) deletes the retain message.
+To publish a retain message set the retain flag in the header to '1'. The broker stores not more than one retain message by topic. The retain message is not client dependent, any other client can overwrite the retain message:
 
-The retain message is sent promptly, if any client subscribes to the matching topic. 
+```curl
+curl --location --request PUT 'yahapi:9001/publish' \
+--header 'Content-Type: application/json' \
+--header 'id: 1' \
+--header 'qos: 1' \
+--header 'version: 1.0' \
+--header 'retain: 1' \
+--data-raw '{ 
+	"token": "senddemo",
+	"topic": "outdoor/temperature",
+	"value": "2",
+	"reason": [
+       {
+            "message": "demo"
+        }
+    ]
+}
+```
+Sending a retain message with empty value (not provided or null) deletes the current retain message for the provided topic.
+
+A retain message is sent automatically, when a client subscribes to the corresponding topic. The following log shows a client with the id "retain/demo" and the host "retainhost":
+
+```log
+2020-1-20 22:52:27 (qos1) received $SYS/broker/connect=success [request from retain/demo]
+2020-1-20 22:52:27 192.168.0.94:9005 (qos1) send $SYS/broker/connect==success [request from retain/demo]
+2020-1-20 22:52:31 (qos1) received $SYS/broker/subscribe=[1] [request from retain/demo]
+2020-1-20 22:52:31 192.168.0.94:9005 (qos1) send $SYS/broker/subscribe==[1] [request from retain/demo]
+2020-1-20 22:52:31 retainhost:9002 send outdoor/temperature==2 [getaddrinfo ENOTFOUND retainhost]
+```
