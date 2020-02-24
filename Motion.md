@@ -103,7 +103,7 @@ The evaluation tree can also be used in the value or time section.
 
 ### Example detecting awake
 ```JSON
-"awake": {
+"wakeup": {
     "check": ["=", "system/state/presence", "sleeping"],
     "durationWithoutMovementInMinutes": 0,
     "deny": [
