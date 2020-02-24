@@ -12,6 +12,7 @@ The motion detection comes with a powerful rule system to set up your own rules.
 ```JSON
 "sleeping": {
     "time": "21:00",
+    "duration": "8:00",
     "check": ["=", "system/state/presence", "awake"],
     "durationWithoutMovementInMinutes": 15,
     "require": [
