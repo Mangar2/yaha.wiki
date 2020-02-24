@@ -103,6 +103,28 @@ The evaluation tree can also be used in the value or time section.
 
 ### Example detecting awake
 ```JSON
-
+"awake": {
+    "check": ["=", "system/state/presence", "sleeping"],
+    "durationWithoutMovementInMinutes": 0,
+    "deny": [
+        "first/hallway/main/motion sensor/detection state",
+        "first/bathroom/main/motion sensor/detection state"
+    ],
+    "topic": ["$SYS/presence/set", "system/state/presence"],
+    "value": "awake"
+},
+"homecoming": {
+    "check": ["=", "system/state/presence", "absent"],
+    "durationWithoutMovementInMinutes": 0,
+    "require": [
+        "ground/hallway/main/motion sensor/detection state"
+    ],
+    "allow": [
+        "ground/wardrobe/main/motion sensor/detection state"
+    ],
+    "topic": "system/state/presence",
+    "value": "awake"
+}          
 ```
 
+Here are two rules to set awake - one coming from sleeping, any movement will awake, as long as there is no movement in the upper floor or in the bathroom. The rule "homecoming" will trigger on a move in the ground floor. Any other movement should activate an alarm.
