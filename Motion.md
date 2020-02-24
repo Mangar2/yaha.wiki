@@ -3,6 +3,12 @@
 Detecting states is one of the keys to success for a good home automation. This module supports detecting states based on movements.
 Use this service, if you have enough motion sensors or other state detection elements installed in your home. A cheap solution would be to combine an ESP8266 with a low cost motion sensor.
 
+Too complicated for you? Yes! it is not easy to get a full automated home - it requires experimenting and some effort. If "home remote control" is enough for you, this is not needed. But if you like to have all automated, rollers, light, power savings, ... then state detection is the key for success.
+
+Ordinary automation will move the rollers at 6:00 in weekdays and at 10:00 at weekend - then in your holidays the will move up at 6:00. Here the system will only move them, if you are awake and it is at least 6:00 and after sunrise, ... and whatever you want.
+
+The only thing you need to do is to find automation use-cases.
+
 ## Rules
 
 The motion detection comes with a powerful rule system to set up your own rules. The major packages are "rules" and "decision". They implement the features to evaluate json expressions and decide upon variable values. 
@@ -94,3 +100,9 @@ Compares (the prefix - "=") the variable "system/state/presence" with the value 
 * A switch operator `["switch", "system/state/presence", { "awake": "8:00", "sleeping": "10:00", "absent": "7:00", "default": "7:00"}]` for example to select a time dependent on the presence state
 
 The evaluation tree can also be used in the value or time section.
+
+### Example detecting awake
+```JSON
+
+```
+
