@@ -11,6 +11,7 @@ The motion detection comes with a powerful rule system to set up your own rules.
 
 ```JSON
 "sleeping": {
+    "time": "21:00",
     "check": ["=", "system/state/presence", "awake"],
     "durationWithoutMovementInMinutes": 15,
     "require": [
@@ -27,10 +28,11 @@ The motion detection comes with a powerful rule system to set up your own rules.
 ```
 
 The logic of the rule above is 
-* If the current state is "awake" (the check rule)
+* If it is later than 21:00
+* And the current state is "awake" (the check rule)
 * And we did not detect any movement for 15 minutes 
-* And we saw a movement on the movement sensor with the name "first/hallway/main/motion sensor/motion state" - this is in this example a motion sensor in the floor adjacent to the bedroom
-* And we did not see any other motion than in room0, room1, room2 of the first floor (indicated by the "allow" rules)
+* And we saw a movement on the movement sensor with the name "first/hallway/main/motion sensor/motion state" as last movements (in a 5 seconds timespan) - this is in this example a motion sensor in the floor adjacent to the bedroom
+* And we did not see any other motion than in room0, room1, room2 of the first floor as last movements (indicated by the "allow" rules)
 THEN
 The rule will trigger a "system/state/presence/set" to "sleeping" message
 
@@ -72,6 +74,9 @@ DO NOT add deny and allow properties in one rule.
 The time property contains a starting time for the rule. A sleeping rule my add a property:
 `"time": 22:00`
 This will tell the rule to not trigger before 10pm
+
+### duration
+The duration property is only relevant together with the the time property. It is the duration of the time. If the rule starts at 22:00 and has a duration of "6:00" (6 hours, 0 minutes), it will not trigger after 4:00.
 
 ### noMoveTimeInMinutes
 This property sets the amount of minutes without any move before triggering a rule. Set it to some minutes for "absent" or "sleeping" and keep it to 0 for "awake" or "alarm"
