@@ -47,7 +47,7 @@ The system will send a message to the broker for each provided topic, once the r
 ### value
 The value property contains the value of the message 
 A typical message format is 
-{ "topic" : "system/state/presence", "value": "sleeping", "reason": [...] }
+`{ "topic" : "system/state/presence", "value": "sleeping", "reason": [...] }`
 The reason will be filled automatically and will describe the reason why the message was created.
 
 The value section also supports a evaluation feature; Example
@@ -80,11 +80,11 @@ This property sets the amount of minutes without any move before triggering a ru
 The check propery adds additional checks. It is a full decision tree in a JSON format. It is further explained in the automation wiki page. You usually need only simple checks here.
 `check": ["=", "system/state/presence", "awake"]`
 Compares (the prefix - "=") the variable "system/state/presence" with the value "awake". The check supports also
-* ["and" expression ...]
-* ["or" expression ...]
-* ["+" a b]
-* ["-" a b]
-* The compare operators =, !=, <, <=, >, >= (like [">" 3 5])
-* A switch operator ["switch", "system/state/presence", { "awake": "8:00", "sleeping": "10:00", "absent": "7:00", "default": "7:00"}] for example to select a time dependent on the presence state
+* `["and" expression ...]`
+* `["or" expression ...]`
+* `["+" a b]`
+* `["-" a b]`
+* The compare operators `=, !=, <, <=, >, >= (like [">" 3 5])`
+* A switch operator `["switch", "system/state/presence", { "awake": "8:00", "sleeping": "10:00", "absent": "7:00", "default": "7:00"}]` for example to select a time dependent on the presence state
 
 The evaluation tree can also be used in the value or time section.
